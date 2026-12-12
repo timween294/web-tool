@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <title>Daily Work Hours Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 24px;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+      background: #0b1120;
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .calculator {
+      width: min(100%, 430px);
+      padding: 32px;
+      border: 1px solid #253047;
+      border-radius: 20px;
+      background: #141d2e;
+      box-shadow: 0 20px 50px rgb(0 0 0 / 35%);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.4rem, 5vw, 1.6rem);
+      letter-spacing: -0.03em;
+    }
+
+    .description {
+      margin: 0 0 26px;
+      color: #aab5c7;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d6deeb;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 14px;
+      border: 1px solid #34425b;
+      border-radius: 11px;
+      outline: none;
+      background: #0d1524;
+      color: #f3f4f6;
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    input[type="text"]::placeholder {
+      color: #8996aa;
+    }
+
+    input[type="text"]:focus-visible {
+      border-color: #7c9cff;
+      box-shadow: 0 0 0 3px rgb(124 156 255 / 18%);
+    }
+
+    button {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 6px;
+      padding: 14px;
+      border: 0;
+      border-radius: 11px;
+      background: #7695ff;
+      color: #0b1120;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #d6deeb;
+      outline-offset: 3px;
+    }
+
+    .results {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .result {
+      padding: 18px;
+      border: 1px solid #2d4562;
+      border-radius: 13px;
+      background: #101b2b;
+      text-align: center;
+    }
+
+    .result[hidden] {
+      display: none;
+    }
+
+    .result-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #aab5c7;
+      font-size: 0.9rem;
+    }
+
+    .result-value {
+      color: #a9bdff;
+      font-size: clamp(1.7rem, 8vw, 2rem);
+      font-weight: 750;
+    }
+
+    .message {
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: #ffb4b4;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .note {
+      margin: 18px 0 0;
+      color: #8996aa;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        place-items: start center;
+      }
+
+      .calculator {
+        margin: auto 0;
+        padding: 24px 20px;
+        border-radius: 16px;
+      }
+
+      .description {
+        margin-bottom: 22px;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      body {
+        padding: 12px;
+      }
+
+      .calculator {
+        padding: 20px 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <h1>Daily Work Hours</h1>
+    <p class="description">
+      Enter your clock-in and clock-out times in 24-hour format. Type four
+      digits, like 1237, and they will automatically appear as 12:37.
+    </p>
+
+    <form id="workForm" novalidate>
+      <div class="field">
+        <label for="clockIn">Clock-in time</label>
+        <input
+          id="clockIn"
+          type="text"
+          inputmode="numeric"
+          placeholder="HH:MM or HHMM"
+          value="13:00"
+          maxlength="5"
+          autocomplete="off"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="clockOut">Clock-out time</label>
+        <input
+          id="clockOut"
+          type="text"
+          inputmode="numeric"
+          placeholder="HH:MM or HHMM"
+          value="17:00"
+          maxlength="5"
+          autocomplete="off"
+          required
+        >
+      </div>
+
+      <button type="submit">Calculate</button>
+    </form>
+
+    <p class="message" id="message" role="alert"></p>
+
+    <div class="results" aria-live="polite">
+      <section class="result" id="workedResult" hidden>
+        <span class="result-label">Net hours worked</span>
+        <span class="result-value" id="hoursOutput">0.0</span>
+        <span> hours</span>
+      </section>
+
+      <section class="result" id="overtimeResult" hidden>
+        <span class="result-label">Overtime after 8 hours</span>
+        <span class="result-value" id="overtimeOutput">0.0</span>
+        <span> hours</span>
+      </section>
+    </div>
+
+    <p class="note">
+      Results follow the chart’s “Hours Worked” rounding increments.
+      Overtime is the amount above 8 net hours, after the unpaid break.
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("workForm");
+    const message = document.getElementById("message");
+    const workedResult = document.getElementById("workedResult");
+    const overtimeResult = document.getElementById("overtimeResult");
+    const hoursOutput = document.getElementById("hoursOutput");
+    const overtimeOutput = document.getElementById("overtimeOutput");
+
+    const timeInputs = [
+      document.getElementById("clockIn"),
+      document.getElementById("clockOut")
+    ];
+
+    // Format four typed or pasted digits as HH:MM.
+    timeInputs.forEach(function (input) {
+      input.addEventListener("input", function () {
+        const digits = input.value.replace(/\D/g, "").slice(0, 4);
+
+        if (digits.length > 2) {
+          input.value = digits.slice(0, 2) + ":" + digits.slice(2);
+        } else {
+          input.value = digits;
+        }
+      });
+    });
+
+    function timeToMinutes(time) {
+      const [hours, minutes] = time.split(":").map(Number);
+      return hours * 60 + minutes;
+    }
+
+    function isValidTime(time) {
+      return /^([01]\d|2[0-3]):([0-5]\d)$/.test(time);
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      message.textContent = "";
+      workedResult.hidden = true;
+      overtimeResult.hidden = true;
+
+      const clockIn = document.getElementById("clockIn").value;
+      const clockOut = document.getElementById("clockOut").value;
+
+      if (!isValidTime(clockIn) || !isValidTime(clockOut)) {
+        message.textContent =
+          "Enter a valid time, such as 1237 or 12:37. Hours must be 00–23 and minutes 00–59.";
+        return;
+      }
+
+      const startMinutes = timeToMinutes(clockIn);
+      let endMinutes = timeToMinutes(clockOut);
+
+      // If clock-out is earlier than clock-in, treat the shift as overnight.
+      if (endMinutes < startMinutes) {
+        endMinutes += 24 * 60;
+      }
+
+      const netMinutes = endMinutes - startMinutes - 30;
+
+      if (netMinutes <= 0) {
+        message.textContent =
+          "The shift must be longer than the 30-minute unpaid break.";
+        return;
+      }
+
+      // Round to tenths of an hour in six-minute increments.
+      const roundedTenths = Math.round(netMinutes / 6);
+      const overtimeTenths = Math.max(0, roundedTenths - 80);
+
+      hoursOutput.textContent = (roundedTenths / 10).toFixed(1);
+      overtimeOutput.textContent = (overtimeTenths / 10).toFixed(1);
+
+      workedResult.hidden = false;
+      overtimeResult.hidden = false;
+    });
+  </script>
+</body>
+</html>
